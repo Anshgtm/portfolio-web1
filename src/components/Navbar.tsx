@@ -20,12 +20,12 @@ export function Navbar({ bagCount, onOpenBag, onSelectCategory }: NavbarProps) {
     <header className="sticky top-0 z-40 w-full">
       {/* Subtle Announcement Bar */}
       <div className="bg-[#171614] px-4 py-2 text-center text-[11.5px] tracking-[0.06em] uppercase text-[#FAF9F6]/90">
-        Autumn / Winter Edit — Complimentary Express Shipping Over $250
+        Autumn / Winter Edit — Complimentary Express Shipping Over ₹2,999
       </div>
 
       {/* Main Frosted Header */}
       <div className="glass-nav border-b border-black/[0.07]">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-10">
+        <div className="relative mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-10">
           <div className="flex items-center gap-6">
             <button
               type="button"
@@ -37,6 +37,12 @@ export function Navbar({ bagCount, onOpenBag, onSelectCategory }: NavbarProps) {
             </button>
 
             <nav className="hidden md:flex items-center gap-7 text-[12.5px] font-medium tracking-[0.04em] uppercase text-[#6C6A65]">
+              <a
+                href="#newly-launched"
+                className="hover:text-[#171614] transition-colors"
+              >
+                Newly Launched
+              </a>
               <button
                 type="button"
                 onClick={() => jumpTo("All")}
@@ -51,13 +57,6 @@ export function Navbar({ bagCount, onOpenBag, onSelectCategory }: NavbarProps) {
               >
                 Outerwear
               </button>
-              <button
-                type="button"
-                onClick={() => jumpTo("Knitwear & Tops")}
-                className="hover:text-[#171614] transition-colors cursor-pointer"
-              >
-                Knitwear
-              </button>
               <a
                 href="#story"
                 className="hover:text-[#171614] transition-colors"
@@ -69,7 +68,7 @@ export function Navbar({ bagCount, onOpenBag, onSelectCategory }: NavbarProps) {
 
           <a
             href="#"
-            className="font-serif-editorial text-[30px] tracking-[0.06em] leading-none text-[#171614]"
+            className="absolute left-1/2 -translate-x-1/2 font-logo text-[26px] tracking-[0.06em] leading-none text-[#171614]"
           >
             SOLEN
           </a>
@@ -99,6 +98,9 @@ export function Navbar({ bagCount, onOpenBag, onSelectCategory }: NavbarProps) {
 
         {mobileOpen && (
           <div className="md:hidden border-t border-black/[0.06] bg-[#FAF9F6] px-5 py-4 space-y-3 text-[13.5px] font-medium tracking-[0.03em] uppercase">
+            <a href="#newly-launched" onClick={() => setMobileOpen(false)} className="block py-1.5">
+              Newly Launched
+            </a>
             <button type="button" onClick={() => jumpTo("All")} className="block w-full text-left py-1.5">
               Shop All
             </button>

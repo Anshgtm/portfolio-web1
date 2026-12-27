@@ -4,11 +4,8 @@ Light-theme editorial clothing storefront built with **React 19**, **Vite 6**, *
 
 ## Local Setup
 
-```bash
-npm install
-cp .env
-npm run dev
-```
+
+
 
 Open `http://localhost:3001`.
 

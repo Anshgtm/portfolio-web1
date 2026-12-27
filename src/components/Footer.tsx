@@ -17,11 +17,8 @@ export function Footer() {
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-10 py-16">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 pb-14 border-b border-black/[0.08]">
           <div className="lg:col-span-5 space-y-4">
-            <p className="font-serif-editorial text-[34px] leading-none tracking-[0.04em] text-[#171614]">
+            <p className="font-logo text-[30px] leading-none tracking-[0.06em] text-[#171614]">
               SOLEN
-            </p>
-            <p className="max-w-sm text-[13.5px] leading-relaxed text-[#6C6A65]">
-              Receive early access to small-batch drops, private studio sales, and seasonal lookbooks. No noise, sent twice a month.
             </p>
 
             {subscribed ? (
@@ -80,9 +77,9 @@ export function Footer() {
                 Studio
               </p>
               <ul className="space-y-2 text-[#6C6A65]">
-                <li>Copenhagen • Paris • Tokyo</li>
+                <li>Delhi • Bangalore • Pune</li>
                 <li>care@solenstudio.example</li>
-                <li>Mon–Fri, 9:00–18:00 CET</li>
+                <li>Mon–Fri, 9:00–18:00 IST</li>
               </ul>
             </div>
           </div>
