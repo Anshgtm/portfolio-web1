@@ -6,7 +6,6 @@ Light-theme editorial clothing storefront built with **React 19**, **Vite 6**, *
 
 ```bash
 npm install
-cp .env.example .env
 npm run dev
 ```
 
