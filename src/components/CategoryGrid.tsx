@@ -14,18 +14,13 @@ export function CategoryGrid({
 
   return (
     <section id="categories" className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-10 py-20">
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
-        <div>
-          <p className="text-[11.5px] font-medium uppercase tracking-[0.14em] text-[#6C6A65]">
-            Shop by Category
-          </p>
-          <h2 className="mt-1.5 font-serif-editorial text-[38px] sm:text-[48px] leading-none text-[#171614]">
-            Curated silhouettes
-          </h2>
-        </div>
-        <p className="max-w-sm text-[13.5px] leading-relaxed text-[#6C6A65]">
-          Designed as an interchangeable modular uniform — effortless across seasons, palettes, and climates.
+      <div className="mb-10">
+        <p className="text-[11.5px] font-medium uppercase tracking-[0.14em] text-[#6C6A65]">
+          Shop by Category
         </p>
+        <h2 className="mt-1.5 font-serif-editorial text-[38px] sm:text-[48px] leading-none text-[#171614]">
+          Curated silhouettes
+        </h2>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">

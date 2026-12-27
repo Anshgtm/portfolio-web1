@@ -1,7 +1,7 @@
 import { motion } from "framer-motion";
 import { Plus, Check } from "lucide-react";
 import { useState } from "react";
-import { CATEGORIES, PRODUCTS, type ClothingItem } from "../data/catalog";
+import { CATEGORIES, PRODUCTS, formatINR, getPriceForSize, type ClothingItem } from "../data/catalog";
 
 interface ProductGridProps {
   activeCategory: string;
@@ -15,6 +15,7 @@ export function ProductGrid({
   onAddToBag,
 }: ProductGridProps) {
   const [selectedColors, setSelectedColors] = useState<Record<string, number>>({});
+  const [selectedSizes, setSelectedSizes] = useState<Record<string, string>>({});
   const [addedId, setAddedId] = useState<string | null>(null);
 
   const visible =
@@ -25,7 +26,9 @@ export function ProductGrid({
   function quickAdd(item: ClothingItem, size: string) {
     const colorIdx = selectedColors[item.id] ?? 0;
     const color = item.colors[colorIdx]?.name ?? item.colors[0].name;
-    onAddToBag(item, size, color);
+    const sizedItem = { ...item, price: getPriceForSize(item.price, size) };
+    setSelectedSizes((prev) => ({ ...prev, [item.id]: size }));
+    onAddToBag(sizedItem, size, color);
     setAddedId(`${item.id}-${size}`);
     setTimeout(() => setAddedId(null), 1200);
   }
@@ -75,6 +78,9 @@ export function ProductGrid({
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-11">
         {visible.map((item) => {
           const activeColorIdx = selectedColors[item.id] ?? 0;
+          const activeSize =
+            selectedSizes[item.id] ?? item.sizes[Math.min(1, item.sizes.length - 1)];
+          const displayPrice = getPriceForSize(item.price, activeSize);
           return (
             <motion.article
               key={item.id}
@@ -108,11 +114,16 @@ export function ProductGrid({
                         <button
                           key={size}
                           type="button"
+                          onMouseEnter={() =>
+                            setSelectedSizes((prev) => ({ ...prev, [item.id]: size }))
+                          }
                           onClick={() => quickAdd(item, size)}
                           className={`inline-flex h-8 min-w-9 items-center justify-center rounded-lg px-2 text-[12px] font-medium transition-all cursor-pointer ${
                             isAdded
                               ? "bg-[#171614] text-white"
-                              : "bg-[#F4F3EF] text-[#171614] hover:bg-[#171614] hover:text-white"
+                              : activeSize === size
+                                ? "bg-[#171614]/90 text-white"
+                                : "bg-[#F4F3EF] text-[#171614] hover:bg-[#171614] hover:text-white"
                           }`}
                         >
                           {isAdded ? <Check className="h-3.5 w-3.5" /> : size}
@@ -130,9 +141,14 @@ export function ProductGrid({
                   </h3>
                   <p className="mt-0.5 text-[12.5px] text-[#6C6A65]">{item.material}</p>
                 </div>
-                <span className="text-[15px] font-semibold text-[#171614] tabular-nums shrink-0">
-                  ${item.price}
-                </span>
+                <div className="text-right shrink-0">
+                  <span className="block text-[15px] font-semibold text-[#171614] tabular-nums leading-tight">
+                    {formatINR(displayPrice)}
+                  </span>
+                  <span className="block text-[10.5px] text-[#96938C]">
+                    Size {activeSize}
+                  </span>
+                </div>
               </div>
 
               <div className="mt-3 flex items-center justify-between">
@@ -161,7 +177,7 @@ export function ProductGrid({
 
                 <button
                   type="button"
-                  onClick={() => quickAdd(item, item.sizes[Math.min(1, item.sizes.length - 1)])}
+                  onClick={() => quickAdd(item, activeSize)}
                   className="inline-flex items-center gap-1 text-[12px] font-medium text-[#171614] hover:underline underline-offset-4 cursor-pointer"
                 >
                   <Plus className="h-3.5 w-3.5" />

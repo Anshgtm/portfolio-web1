@@ -1,6 +1,6 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { X, Plus, Minus, Trash2, ShoppingBag, ArrowRight } from "lucide-react";
-import type { ClothingItem } from "../data/catalog";
+import { formatINR, type ClothingItem } from "../data/catalog";
 
 export interface BagLine {
   key: string;
@@ -18,7 +18,7 @@ interface BagDrawerProps {
   onRemove: (key: string) => void;
 }
 
-const FREE_SHIP_THRESHOLD = 250;
+const FREE_SHIP_THRESHOLD = 2999;
 
 export function BagDrawer({
   open,
@@ -71,7 +71,7 @@ export function BagDrawer({
                 <p className="text-[12px] text-[#4C4A45] mb-2">
                   {remaining === 0
                     ? "You unlocked complimentary express shipping."
-                    : `Add $${remaining} more for complimentary express shipping.`}
+                    : `Add ${formatINR(remaining)} more for complimentary express shipping.`}
                 </p>
                 <div className="h-1.5 w-full rounded-full bg-black/[0.08] overflow-hidden">
                   <div
@@ -145,7 +145,7 @@ export function BagDrawer({
                           </button>
                         </div>
                         <span className="text-[14px] font-semibold tabular-nums text-[#171614]">
-                          ${line.item.price * line.quantity}
+                          {formatINR(line.item.price * line.quantity)}
                         </span>
                       </div>
                     </div>
@@ -159,7 +159,7 @@ export function BagDrawer({
                 <div className="flex items-center justify-between text-[14px]">
                   <span className="text-[#6C6A65]">Subtotal</span>
                   <span className="text-[18px] font-semibold tabular-nums text-[#171614]">
-                    ${subtotal}
+                    {formatINR(subtotal)}
                   </span>
                 </div>
                 <p className="text-[11.5px] text-[#96938C]">

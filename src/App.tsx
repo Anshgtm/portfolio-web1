@@ -1,23 +1,92 @@
-import { useState } from "react";
-import { motion } from "framer-motion";
+import { useEffect, useRef, useState } from "react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ArrowRight, Leaf, ShieldCheck, Globe } from "lucide-react";
 import { Navbar } from "./components/Navbar";
 import { Hero } from "./components/Hero";
+import { ScrollProgressBar } from "./components/ScrollProgressBar";
+import { KineticScrollRibbon } from "./components/KineticScrollRibbon";
 import ClothingRailHero from "@/components/ui/product-rail-gallery";
 import { RAIL_DEMO_ITEMS } from "@/data/rail-items";
 import { CategoryGrid } from "./components/CategoryGrid";
+import { NewlyLaunched } from "./components/NewlyLaunched";
 import { ProductGrid } from "./components/ProductGrid";
 import { LookbookMarquee } from "./components/LookbookMarquee";
 import { BagDrawer, type BagLine } from "./components/BagDrawer";
 import { Footer } from "./components/Footer";
 import type { ClothingItem } from "./data/catalog";
 
+gsap.registerPlugin(ScrollTrigger);
+
 export default function App() {
+  const pageRef = useRef<HTMLDivElement | null>(null);
   const [activeCategory, setActiveCategory] = useState("All");
   const [bagOpen, setBagOpen] = useState(false);
   const [bagLines, setBagLines] = useState<BagLine[]>([]);
 
   const bagCount = bagLines.reduce((sum, l) => sum + l.quantity, 0);
+
+  useEffect(() => {
+    const root = pageRef.current;
+    if (!root) return;
+
+    const mm = gsap.matchMedia();
+    mm.add("(prefers-reduced-motion: no-preference)", () => {
+      const ctx = gsap.context(() => {
+        // Section fade-and-rise reveals
+        gsap.utils.toArray<HTMLElement>("[data-gsap-reveal]").forEach((el) => {
+          gsap.from(el, {
+            y: 36,
+            opacity: 0,
+            duration: 0.85,
+            ease: "power3.out",
+            clearProps: "transform",
+            scrollTrigger: {
+              trigger: el,
+              start: "top 86%",
+              once: true,
+            },
+          });
+        });
+
+        // Staggered story pillars
+        gsap.from("[data-gsap-pillar]", {
+          y: 22,
+          opacity: 0,
+          duration: 0.65,
+          stagger: 0.12,
+          ease: "power2.out",
+          clearProps: "transform",
+          scrollTrigger: {
+            trigger: "#story-pillars",
+            start: "top 88%",
+            once: true,
+          },
+        });
+
+        // Scrubbed vertical parallax on Atelier story image
+        gsap.fromTo(
+          "[data-gsap-story-img]",
+          { yPercent: -6, scale: 1.09 },
+          {
+            yPercent: 6,
+            scale: 1.02,
+            ease: "none",
+            scrollTrigger: {
+              trigger: "#story",
+              start: "top bottom",
+              end: "bottom top",
+              scrub: 0.7,
+            },
+          }
+        );
+      }, root);
+
+      return () => ctx.revert();
+    });
+
+    return () => mm.revert();
+  }, []);
 
   function addToBag(item: ClothingItem, size: string, color: string) {
     const key = `${item.id}-${size}-${color}`;
@@ -48,7 +117,8 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen bg-[#FAF9F6] text-[#171614]">
+    <div ref={pageRef} className="min-h-screen bg-[#FAF9F6] text-[#171614]">
+      <ScrollProgressBar />
       <Navbar
         bagCount={bagCount}
         onOpenBag={() => setBagOpen(true)}
@@ -57,70 +127,71 @@ export default function App() {
 
       <main>
         <Hero />
-        <ClothingRailHero
-          items={RAIL_DEMO_ITEMS}
-          hanger="none"
-          eyebrow="Interactive Showroom · Ten pieces on the rail"
-          heading="Handle the edit, right on the rail."
-          caption="Brush along the rail, slide a hanger, or lift any piece to inspect front and back in 3D."
-          autoplay
-          className="border-b border-black/[0.07]"
-          action={
-            <a
-              href="#collection"
-              className="rounded-full bg-[#171614] px-6 py-2.5 text-[13px] font-medium text-[#FAF9F6] shadow-sm outline-none transition-[transform,box-shadow] hover:-translate-y-px hover:shadow-md focus-visible:ring-2 focus-visible:ring-[#171614] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FAF9F6]"
-            >
-              Shop the edit
-            </a>
-          }
-        />
-        <CategoryGrid onPickCategory={setActiveCategory} />
-        <LookbookMarquee />
-        <ProductGrid
-          activeCategory={activeCategory}
-          onCategoryChange={setActiveCategory}
-          onAddToBag={addToBag}
-        />
 
-        {/* Editorial Craft & Story Split */}
+        <div data-gsap-reveal>
+          <ClothingRailHero
+            items={RAIL_DEMO_ITEMS}
+            hanger="none"
+            heading="Handle the edit, right on the rail."
+            autoplay
+            className="border-b border-black/[0.07]"
+            action={
+              <a
+                href="#newly-launched"
+                className="rounded-full bg-[#171614] px-6 py-2.5 text-[13px] font-medium text-[#FAF9F6] shadow-sm outline-none transition-[transform,box-shadow] hover:-translate-y-px hover:shadow-md focus-visible:ring-2 focus-visible:ring-[#171614] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FAF9F6]"
+              >
+                Shop newly launched
+              </a>
+            }
+          />
+        </div>
+
+        <div data-gsap-reveal>
+          <NewlyLaunched onAddToBag={addToBag} />
+        </div>
+
+        {/* Scroll-scrubbed horizontal typography ribbon */}
+        <KineticScrollRibbon />
+
+        <div data-gsap-reveal>
+          <CategoryGrid onPickCategory={setActiveCategory} />
+        </div>
+
+        <LookbookMarquee />
+
+        <div data-gsap-reveal>
+          <ProductGrid
+            activeCategory={activeCategory}
+            onCategoryChange={setActiveCategory}
+            onAddToBag={addToBag}
+          />
+        </div>
+
+        {/* Editorial Craft & Story Split with GSAP parallax */}
         <section
           id="story"
           className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-10 py-20 border-t border-black/[0.07]"
         >
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-            <motion.div
-              initial={{ opacity: 0, y: 16 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-50px" }}
-              transition={{ duration: 0.6 }}
-              className="lg:col-span-6 relative aspect-[4/3] sm:aspect-[5/4] overflow-hidden rounded-3xl bg-[#F2F1EE]"
-            >
+            <div className="lg:col-span-6 relative aspect-[4/3] sm:aspect-[5/4] overflow-hidden rounded-3xl bg-[#F2F1EE]">
               <img
+                data-gsap-story-img
                 src="/images/accessories.jpg"
                 alt="Folded oatmeal merino knitwear and structured leather tote on travertine"
-                className="h-full w-full object-cover"
+                className="h-full w-full object-cover will-change-transform"
               />
-            </motion.div>
+            </div>
 
-            <motion.div
-              initial={{ opacity: 0, y: 16 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-50px" }}
-              transition={{ duration: 0.6, delay: 0.08 }}
-              className="lg:col-span-6 space-y-6 lg:pl-6"
-            >
-              <p className="text-[11.5px] font-medium uppercase tracking-[0.14em] text-[#6C6A65]">
-                Our Philosophy
-              </p>
+            <div data-gsap-reveal className="lg:col-span-6 space-y-6 lg:pl-6">
               <h2 className="font-serif-editorial text-[42px] sm:text-[52px] leading-[1.02] text-[#171614]">
                 Fewer pieces, <br />
                 <span className="italic">cut to stay.</span>
               </h2>
-              <p className="max-w-lg text-[15px] leading-relaxed text-[#5C5A55]">
-                Every SOLEN garment begins at family-owned mills across northern Italy, Portugal, and Belgium. We skip fleeting micro-trends in favor of heavyweight drape, unhurried tailoring, and palettes that effortlessly pair year after year.
-              </p>
 
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-3">
+              <div
+                id="story-pillars"
+                className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-3"
+              >
                 {[
                   { icon: Leaf, title: "GOTS Organic", text: "Certified natural fibers" },
                   { icon: ShieldCheck, title: "Built to Last", text: "2-year seam guarantee" },
@@ -130,6 +201,7 @@ export default function App() {
                   return (
                     <div
                       key={pillar.title}
+                      data-gsap-pillar
                       className="rounded-2xl border border-black/[0.07] bg-white p-4"
                     >
                       <Icon className="h-4 w-4 text-[#171614] mb-2" />
@@ -147,7 +219,7 @@ export default function App() {
                 Shop the current edit
                 <ArrowRight className="h-4 w-4" />
               </a>
-            </motion.div>
+            </div>
           </div>
         </section>
       </main>

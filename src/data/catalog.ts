@@ -18,12 +18,38 @@ export const CATEGORIES = [
   "Accessories",
 ] as const;
 
+export function formatINR(amount: number): string {
+  return new Intl.NumberFormat("en-IN", {
+    style: "currency",
+    currency: "INR",
+    maximumFractionDigits: 0,
+  }).format(amount);
+}
+
+const SIZE_DELTA: Record<string, number> = {
+  XS: -100,
+  S: 0,
+  M: 100,
+  L: 200,
+  XL: 350,
+  "28": -100,
+  "30": 0,
+  "32": 100,
+  "34": 200,
+  "One Size": 0,
+};
+
+export function getPriceForSize(basePrice: number, size: string): number {
+  const delta = SIZE_DELTA[size] ?? 0;
+  return Math.max(499, basePrice + delta);
+}
+
 export const PRODUCTS: ClothingItem[] = [
   {
     id: "solen-trench",
     name: "Atelier Double-Breasted Wool Trench",
     category: "Outerwear",
-    price: 340,
+    price: 8990,
     material: "100% Recycled Italian Virgin Wool",
     badge: "New Season",
     image: "/images/trench.jpg",
@@ -38,7 +64,7 @@ export const PRODUCTS: ClothingItem[] = [
     id: "solen-hoodie",
     name: "Heavyweight Organic Cotton Hoodie",
     category: "Knitwear & Tops",
-    price: 128,
+    price: 2490,
     material: "480 GSM GOTS Organic Fleece",
     badge: "Best Seller",
     image: "/images/hoodie.jpg",
@@ -53,7 +79,7 @@ export const PRODUCTS: ClothingItem[] = [
     id: "solen-linen",
     name: "Relaxed Belgian Linen Shirt",
     category: "Knitwear & Tops",
-    price: 112,
+    price: 2190,
     material: "100% Washed European Flax Linen",
     image: "/images/linen-shirt.jpg",
     colors: [
@@ -67,7 +93,7 @@ export const PRODUCTS: ClothingItem[] = [
     id: "solen-trousers",
     name: "Wide-Leg Pleated Wool Trousers",
     category: "Trousers",
-    price: 185,
+    price: 3490,
     material: "Merino Wool Twill Blend",
     badge: "Tailored Fit",
     image: "/images/trousers.jpg",
@@ -82,7 +108,7 @@ export const PRODUCTS: ClothingItem[] = [
     id: "solen-knit-set",
     name: "Merino Knit & Structured Leather Tote",
     category: "Accessories",
-    price: 265,
+    price: 6990,
     material: "Full-Grain Calfskin & Fine Merino",
     badge: "Limited Edit",
     image: "/images/accessories.jpg",
@@ -96,7 +122,7 @@ export const PRODUCTS: ClothingItem[] = [
     id: "solen-coat-stone",
     name: "Tailored Overshirt & Stone Trouser Set",
     category: "Outerwear",
-    price: 295,
+    price: 7490,
     material: "Brushed Organic Cotton Twill",
     image: "/images/hero.jpg",
     colors: [
