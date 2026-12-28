@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { X, Plus, Minus, Trash2, ShoppingBag, ArrowRight } from "lucide-react";
 import { formatINR, type ClothingItem } from "../data/catalog";
@@ -13,6 +14,7 @@ export interface BagLine {
 interface BagDrawerProps {
   open: boolean;
   onClose: () => void;
+  onCheckout: () => void;
   lines: BagLine[];
   onUpdateQty: (key: string, delta: number) => void;
   onRemove: (key: string) => void;
@@ -23,10 +25,19 @@ const FREE_SHIP_THRESHOLD = 2999;
 export function BagDrawer({
   open,
   onClose,
+  onCheckout,
   lines,
   onUpdateQty,
   onRemove,
 }: BagDrawerProps) {
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open, onClose]);
   const subtotal = lines.reduce((sum, l) => sum + l.item.price * l.quantity, 0);
   const remaining = Math.max(0, FREE_SHIP_THRESHOLD - subtotal);
   const progress = Math.min(100, (subtotal / FREE_SHIP_THRESHOLD) * 100);
@@ -43,6 +54,9 @@ export function BagDrawer({
             className="fixed inset-0 z-50 bg-black/25 backdrop-blur-[2px]"
           />
           <motion.aside
+            role="dialog"
+            aria-modal="true"
+            aria-label="Shopping bag"
             initial={{ x: "100%" }}
             animate={{ x: 0 }}
             exit={{ x: "100%" }}
@@ -167,7 +181,7 @@ export function BagDrawer({
                 </p>
                 <button
                   type="button"
-                  onClick={onClose}
+                  onClick={onCheckout}
                   className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[#171614] text-[13.5px] font-medium text-white hover:bg-[#2F2E2A] transition-colors cursor-pointer"
                 >
                   Proceed to Checkout

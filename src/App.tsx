@@ -13,20 +13,69 @@ import { NewlyLaunched } from "./components/NewlyLaunched";
 import { ProductGrid } from "./components/ProductGrid";
 import { LookbookMarquee } from "./components/LookbookMarquee";
 import { BagDrawer, type BagLine } from "./components/BagDrawer";
+import { CheckoutPage } from "./components/CheckoutPage";
 import { Footer } from "./components/Footer";
 import type { ClothingItem } from "./data/catalog";
 
 gsap.registerPlugin(ScrollTrigger);
 
+const BAG_STORAGE_KEY = "solen-bag";
+
+function loadSavedBag(): BagLine[] {
+  try {
+    const raw = window.localStorage.getItem(BAG_STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
 export default function App() {
   const pageRef = useRef<HTMLDivElement | null>(null);
+  const [route, setRoute] = useState<"home" | "checkout">(() =>
+    typeof window !== "undefined" && window.location.pathname === "/checkout"
+      ? "checkout"
+      : "home"
+  );
   const [activeCategory, setActiveCategory] = useState("All");
   const [bagOpen, setBagOpen] = useState(false);
-  const [bagLines, setBagLines] = useState<BagLine[]>([]);
+  const [bagLines, setBagLines] = useState<BagLine[]>(() => loadSavedBag());
 
   const bagCount = bagLines.reduce((sum, l) => sum + l.quantity, 0);
 
+  // Persist shopping bag across reloads and /checkout navigation
   useEffect(() => {
+    try {
+      window.localStorage.setItem(BAG_STORAGE_KEY, JSON.stringify(bagLines));
+    } catch {
+      // ignore storage quota errors
+    }
+  }, [bagLines]);
+
+  // Sync browser back/forward buttons between / and /checkout
+  useEffect(() => {
+    const onPopState = () => {
+      setRoute(window.location.pathname === "/checkout" ? "checkout" : "home");
+      window.scrollTo({ top: 0 });
+    };
+    window.addEventListener("popstate", onPopState);
+    return () => window.removeEventListener("popstate", onPopState);
+  }, []);
+
+  function navigate(target: "home" | "checkout") {
+    const nextPath = target === "checkout" ? "/checkout" : "/";
+    if (window.location.pathname !== nextPath) {
+      window.history.pushState({}, "", nextPath);
+    }
+    setBagOpen(false);
+    setRoute(target);
+    window.scrollTo({ top: 0 });
+  }
+
+  useEffect(() => {
+    if (route !== "home") return;
     const root = pageRef.current;
     if (!root) return;
 
@@ -86,7 +135,11 @@ export default function App() {
     });
 
     return () => mm.revert();
-  }, []);
+  }, [route]);
+
+  function clearBag() {
+    setBagLines([]);
+  }
 
   function addToBag(item: ClothingItem, size: string, color: string) {
     const key = `${item.id}-${size}-${color}`;
@@ -114,6 +167,18 @@ export default function App() {
 
   function removeLine(key: string) {
     setBagLines((prev) => prev.filter((l) => l.key !== key));
+  }
+
+  if (route === "checkout") {
+    return (
+      <CheckoutPage
+        lines={bagLines}
+        onUpdateQty={updateQty}
+        onRemove={removeLine}
+        onClearBag={clearBag}
+        onBackToStore={() => navigate("home")}
+      />
+    );
   }
 
   return (
@@ -229,6 +294,7 @@ export default function App() {
       <BagDrawer
         open={bagOpen}
         onClose={() => setBagOpen(false)}
+        onCheckout={() => navigate("checkout")}
         lines={bagLines}
         onUpdateQty={updateQty}
         onRemove={removeLine}
