@@ -143,6 +143,7 @@ export function BagDrawer({
                           <button
                             type="button"
                             onClick={() => onUpdateQty(line.key, -1)}
+                            aria-label="Decrease quantity"
                             className="flex h-7 w-7 items-center justify-center hover:bg-black/5 rounded-l-full cursor-pointer"
                           >
                             <Minus className="h-3 w-3" />
@@ -153,6 +154,7 @@ export function BagDrawer({
                           <button
                             type="button"
                             onClick={() => onUpdateQty(line.key, 1)}
+                            aria-label="Increase quantity"
                             className="flex h-7 w-7 items-center justify-center hover:bg-black/5 rounded-r-full cursor-pointer"
                           >
                             <Plus className="h-3 w-3" />

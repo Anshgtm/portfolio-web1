@@ -13,7 +13,7 @@ export function CategoryGrid({
   }
 
   return (
-    <section id="categories" className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-10 py-20">
+    <section id="categories" className="scroll-mt-28 mx-auto max-w-7xl px-4 sm:px-6 lg:px-10 py-20">
       <div className="mb-10">
         <p className="text-[11.5px] font-medium uppercase tracking-[0.14em] text-[#6C6A65]">
           Shop by Category

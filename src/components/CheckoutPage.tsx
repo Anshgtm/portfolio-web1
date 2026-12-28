@@ -62,6 +62,7 @@ interface ConfirmedOrder {
   orderNumber: string;
   email: string;
   name: string;
+  address: string;
   city: string;
   state: string;
   pin: string;
@@ -189,6 +190,7 @@ export function CheckoutPage({
         orderNumber: `SOL-${randomCode}`,
         email: email.trim(),
         name: fullName.trim(),
+        address: apartment.trim() ? `${address.trim()}, ${apartment.trim()}` : address.trim(),
         city: city.trim(),
         state: stateName,
         pin: pin.trim(),
@@ -212,7 +214,7 @@ export function CheckoutPage({
   return (
     <div className="min-h-screen bg-[#FAF9F6] text-[#171614] flex flex-col">
       {/* Minimal Focused Checkout Header */}
-      <header className="sticky top-0 z-40 glass-nav border-b border-black/[0.07]">
+      <header className="sticky top-0 z-40 bg-[#FAF9F6]/95 backdrop-blur-xl border-b border-black/[0.07]">
         <div className="relative mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6 lg:px-8">
           <button
             type="button"
@@ -268,10 +270,10 @@ export function CheckoutPage({
                 <span className="text-[#6C6A65]">Items</span>
                 <span className="font-medium text-[#171614] tabular-nums">{confirmed.itemCount}</span>
               </div>
-              <div className="flex justify-between py-3">
-                <span className="text-[#6C6A65]">Deliver to</span>
+              <div className="flex justify-between gap-4 py-3">
+                <span className="text-[#6C6A65] shrink-0">Deliver to</span>
                 <span className="font-medium text-[#171614] text-right">
-                  {confirmed.city}, {confirmed.state} — {confirmed.pin}
+                  {confirmed.address}, {confirmed.city}, {confirmed.state} — {confirmed.pin}
                 </span>
               </div>
               <div className="flex justify-between py-3">

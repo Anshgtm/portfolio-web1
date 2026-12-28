@@ -36,7 +36,7 @@ export function ProductGrid({
   return (
     <section
       id="collection"
-      className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-10 py-16 border-t border-black/[0.07]"
+      className="scroll-mt-28 mx-auto max-w-7xl px-4 sm:px-6 lg:px-10 py-16 border-t border-black/[0.07]"
     >
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
         <div>

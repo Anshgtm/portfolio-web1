@@ -53,7 +53,7 @@ export function NewlyLaunched({ onAddToBag }: NewlyLaunchedProps) {
   return (
     <section
       id="newly-launched"
-      className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-10 py-20 border-t border-black/[0.07]"
+      className="scroll-mt-28 mx-auto max-w-7xl px-4 sm:px-6 lg:px-10 py-20 border-t border-black/[0.07]"
     >
       <div className="mb-10 flex items-end justify-between gap-4">
         <h2 className="font-serif-editorial text-[38px] sm:text-[48px] leading-none text-[#171614]">
